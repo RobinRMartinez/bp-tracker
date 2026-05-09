@@ -5,9 +5,11 @@ following the American Heart Association's recommended
 3-readings-per-sitting workflow.
 
 ## Features
+
 - 3-reading workflow with automatic average calculation
 - AHA color-coded categories (Normal, Elevated, High Stage 1 & 2)
 - Reading history stored online via Firebase
+- **Secured with Google Authentication — your data is private**
 - Print-friendly PDF export for doctor visits
 - Installable on iPhone home screen as a PWA
 
