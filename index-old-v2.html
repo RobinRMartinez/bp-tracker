@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blood Pressure Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f1ee;
+    --card: #ffffff;
+    --border: #e0dbd4;
+    --text: #1a1714;
+    --muted: #7a7068;
+    --accent: #b84c4c;
+    --accent-light: #f9edec;
+    --normal: #2d7a4f;
+    --normal-bg: #e8f5ef;
+    --elevated: #c47d1a;
+    --elevated-bg: #fdf3e3;
+    --stage1: #c45c1a;
+    --stage1-bg: #fdeee3;
+    --stage2: #b83232;
+    --stage2-bg: #fde8e8;
+    --crisis: #7a0000;
+    --crisis-bg: #ffd6d6;
+    --shadow: 0 2px 12px rgba(0,0,0,0.07);
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 32px 20px;
+  }
+
+  header {
+    max-width: 780px;
+    margin: 0 auto 32px;
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+  }
+
+  header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.2rem;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  header p {
+    font-size: 0.95rem;
+    color: var(--muted);
+    font-weight: 300;
+  }
+
+  .tabs {
+    max-width: 780px;
+    margin: 0 auto 24px;
+    display: flex;
+    gap: 8px;
+  }
+
+  .tab {
+    padding: 10px 24px;
+    border-radius: 100px;
+    border: 2px solid var(--border);
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+
+  .tab:hover:not(.active) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    box-shadow: var(--shadow);
+    max-width: 780px;
+    margin: 0 auto 20px;
+  }
+
+  .card h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.3rem;
+    margin-bottom: 20px;
+    color: var(--text);
+  }
+
+  .row2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .field input, .field select, .field textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    color: var(--text);
+    background: var(--bg);
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--accent);
+  }
+
+  .field textarea {
+    resize: vertical;
+    min-height: 80px;
+  }
+
+  .readings-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .reading-col {
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 16px;
+    border: 1px solid var(--border);
+  }
+
+  .reading-col h3 {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 12px;
+    text-align: center;
+  }
+
+  .reading-inputs {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .reading-inputs input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 2px solid var(--border);
+    border-radius: 7px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 500;
+    text-align: center;
+    color: var(--text);
+    background: white;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .reading-inputs input:focus {
+    border-color: var(--accent);
+  }
+
+  .reading-inputs .input-label {
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-align: center;
+    font-weight: 500;
+  }
+
+  .avg-box {
+    background: var(--accent-light);
+    border: 2px solid var(--accent);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .avg-box .avg-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+  }
+
+  .avg-box .avg-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .avg-box .avg-pulse {
+    font-size: 1rem;
+    color: var(--muted);
+    margin-left: auto;
+  }
+
+  .category-badge {
+    padding: 4px 14px;
+    border-radius: 100px;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .feelings {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .feeling-btn {
+    padding: 8px 16px;
+    border-radius: 100px;
+    border: 2px solid var(--border);
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--text);
+  }
+
+  .feeling-btn.selected {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+
+  .feeling-btn:hover:not(.selected) {
+    border-color: var(--accent);
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 12px;
+  }
+
+  .btn-primary {
+    padding: 14px 32px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    flex: 1;
+  }
+
+  .btn-primary:hover { opacity: 0.88; }
+
+  .btn-secondary {
+    padding: 14px 24px;
+    background: transparent;
+    color: var(--muted);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--muted);
+    color: var(--text);
+  }
+
+  .saved-toast {
+    background: var(--normal-bg);
+    color: var(--normal);
+    border: 1px solid var(--normal);
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: 500;
+    display: none;
+    margin-bottom: 12px;
+    max-width: 780px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* History */
+  .history-controls {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .history-controls .btn-secondary {
+    padding: 10px 20px;
+    font-size: 0.9rem;
+  }
+
+  .history-table-wrap {
+    overflow-x: auto;
+    margin-top: 20px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+
+  thead th {
+    text-align: left;
+    padding: 10px 14px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    border-bottom: 2px solid var(--border);
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+
+  tbody tr:hover { background: var(--bg); }
+
+  tbody td {
+    padding: 13px 14px;
+    vertical-align: middle;
+  }
+
+  .bp-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.15rem;
+  }
+
+  .delete-btn {
+    background: none;
+    border: none;
+    color: #ccc;
+    cursor: pointer;
+    font-size: 1.1rem;
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: color 0.2s;
+  }
+
+  .delete-btn:hover { color: var(--accent); }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--muted);
+  }
+
+  .empty-state .big-icon { font-size: 3rem; margin-bottom: 12px; }
+  .empty-state p { font-size: 1rem; }
+
+  /* Print */
+  @media print {
+    body { background: white; padding: 0; }
+    .tabs, .tab, .btn-row, .delete-btn, .history-controls { display: none !important; }
+    .card { box-shadow: none; border: none; }
+  }
+
+  @media (max-width: 600px) {
+    .readings-grid { grid-template-columns: 1fr; }
+    .row2 { grid-template-columns: 1fr; }
+    header { flex-direction: column; gap: 4px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>❤️ BP Tracker</h1>
+  <p>Blood pressure log · Three readings per sitting</p>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="showView('log')">Log Reading</button>
+  <button class="tab" onclick="showView('history')">History</button>
+  <button class="tab" onclick="showView('print')">Print for Doctor</button>
+</div>
+
+<div id="toast" class="saved-toast">✅ Reading saved!</div>
+
+<!-- LOG VIEW -->
+<div id="view-log">
+  <div class="card">
+    <h2>New Reading</h2>
+
+    <div class="row2">
+      <div class="field">
+        <label>Date</label>
+        <input type="date" id="entry-date">
+      </div>
+      <div class="field">
+        <label>Time</label>
+        <input type="time" id="entry-time">
+      </div>
+    </div>
+
+    <div class="readings-grid">
+      <div class="reading-col">
+        <h3>Reading 1</h3>
+        <div class="reading-inputs">
+          <input type="number" id="s1" placeholder="120" oninput="calcAvg()" min="60" max="250">
+          <div class="input-label">Systolic</div>
+          <input type="number" id="d1" placeholder="80" oninput="calcAvg()" min="40" max="150">
+          <div class="input-label">Diastolic</div>
+          <input type="number" id="p1" placeholder="72" oninput="calcAvg()" min="30" max="200">
+          <div class="input-label">Pulse</div>
+        </div>
+      </div>
+      <div class="reading-col">
+        <h3>Reading 2</h3>
+        <div class="reading-inputs">
+          <input type="number" id="s2" placeholder="120" oninput="calcAvg()" min="60" max="250">
+          <div class="input-label">Systolic</div>
+          <input type="number" id="d2" placeholder="80" oninput="calcAvg()" min="40" max="150">
+          <div class="input-label">Diastolic</div>
+          <input type="number" id="p2" placeholder="72" oninput="calcAvg()" min="30" max="200">
+          <div class="input-label">Pulse</div>
+        </div>
+      </div>
+      <div class="reading-col">
+        <h3>Reading 3</h3>
+        <div class="reading-inputs">
+          <input type="number" id="s3" placeholder="120" oninput="calcAvg()" min="60" max="250">
+          <div class="input-label">Systolic</div>
+          <input type="number" id="d3" placeholder="80" oninput="calcAvg()" min="40" max="150">
+          <div class="input-label">Diastolic</div>
+          <input type="number" id="p3" placeholder="72" oninput="calcAvg()" min="30" max="200">
+          <div class="input-label">Pulse</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="avg-box" id="avg-box">
+      <div>
+        <div class="avg-label">Average</div>
+        <div class="avg-value" id="avg-display">— / —</div>
+      </div>
+      <span class="category-badge" id="cat-badge"></span>
+      <span class="avg-pulse" id="avg-pulse"></span>
+    </div>
+
+    <div class="field" style="margin-bottom:16px">
+      <label>How are you feeling?</label>
+      <div class="feelings" id="feelings">
+        <button class="feeling-btn" onclick="selectFeeling(this)">😊 Good</button>
+        <button class="feeling-btn" onclick="selectFeeling(this)">😐 OK</button>
+        <button class="feeling-btn" onclick="selectFeeling(this)">😟 Stressed</button>
+        <button class="feeling-btn" onclick="selectFeeling(this)">😴 Tired</button>
+        <button class="feeling-btn" onclick="selectFeeling(this)">🤕 Unwell</button>
+        <button class="feeling-btn" onclick="selectFeeling(this)">☕ Had caffeine</button>
+        <button class="feeling-btn" onclick="selectFeeling(this)">🏃 Just exercised</button>
+      </div>
+    </div>
+
+    <div class="field" style="margin-bottom:20px">
+      <label>Notes</label>
+      <textarea id="notes" placeholder="Anything else worth noting..."></textarea>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-primary" onclick="saveEntry()">Save Reading</button>
+      <button class="btn-secondary" onclick="clearForm()">Clear</button>
+    </div>
+  </div>
+</div>
+
+<!-- HISTORY VIEW -->
+<div id="view-history" style="display:none">
+  <div class="card">
+    <h2>Reading History</h2>
+    <div class="history-controls">
+      <button class="btn-secondary" onclick="window.print()">🖨️ Print</button>
+      <button class="btn-secondary" onclick="exportCSV()">📥 Export CSV</button>
+    </div>
+    <div class="history-table-wrap" id="history-table-wrap"></div>
+  </div>
+</div>
+
+<!-- PRINT VIEW -->
+<div id="view-print" style="display:none">
+  <div class="card">
+    <h2>Doctor's Report</h2>
+    <div class="row2" style="margin-bottom:20px">
+      <div class="field">
+        <label>Patient Name</label>
+        <input type="text" id="pt-name" placeholder="Your name">
+      </div>
+      <div class="field">
+        <label>Date of Birth</label>
+        <input type="date" id="pt-dob">
+      </div>
+      <div class="field">
+        <label>Doctor's Name</label>
+        <input type="text" id="pt-doctor" placeholder="Dr. ...">
+      </div>
+      <div class="field">
+        <label>Date Range (for notes)</label>
+        <input type="text" id="pt-range" placeholder="e.g. April – May 2026">
+      </div>
+    </div>
+    <button class="btn-primary" style="max-width:200px" onclick="window.print()">🖨️ Print / Save PDF</button>
+    <div style="margin-top:24px" id="print-table-wrap"></div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'bp_entries_v2';
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+  catch { return []; }
+}
+
+function save(entries) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+}
+
+// Auto-fill date/time
+window.addEventListener('load', () => {
+  const now = new Date();
+  document.getElementById('entry-date').value = now.toISOString().split('T')[0];
+  document.getElementById('entry-time').value = now.toTimeString().slice(0, 5);
+});
+
+function getCategory(sys, dia) {
+  if (!sys || !dia) return null;
+  const s = Number(sys), d = Number(dia);
+  if (s >= 180 || d >= 120) return { label: 'Crisis', color: '#7a0000', bg: '#ffd6d6' };
+  if (s >= 140 || d >= 90)  return { label: 'High Stage 2', color: '#b83232', bg: '#fde8e8' };
+  if (s >= 130 || d >= 80)  return { label: 'High Stage 1', color: '#c45c1a', bg: '#fdeee3' };
+  if (s >= 120)              return { label: 'Elevated', color: '#c47d1a', bg: '#fdf3e3' };
+  return { label: 'Normal', color: '#2d7a4f', bg: '#e8f5ef' };
+}
+
+function calcAvg() {
+  const readings = [
+    { s: +document.getElementById('s1').value, d: +document.getElementById('d1').value, p: +document.getElementById('p1').value },
+    { s: +document.getElementById('s2').value, d: +document.getElementById('d2').value, p: +document.getElementById('p2').value },
+    { s: +document.getElementById('s3').value, d: +document.getElementById('d3').value, p: +document.getElementById('p3').value },
+  ].filter(r => r.s && r.d);
+
+  if (!readings.length) {
+    document.getElementById('avg-display').textContent = '— / —';
+    document.getElementById('cat-badge').textContent = '';
+    document.getElementById('cat-badge').style = '';
+    document.getElementById('avg-pulse').textContent = '';
+    return;
+  }
+
+  const avgS = Math.round(readings.reduce((a, r) => a + r.s, 0) / readings.length);
+  const avgD = Math.round(readings.reduce((a, r) => a + r.d, 0) / readings.length);
+  const pulseReadings = readings.filter(r => r.p);
+  const avgP = pulseReadings.length ? Math.round(pulseReadings.reduce((a, r) => a + r.p, 0) / pulseReadings.length) : null;
+
+  document.getElementById('avg-display').textContent = `${avgS} / ${avgD}`;
+
+  const cat = getCategory(avgS, avgD);
+  const badge = document.getElementById('cat-badge');
+  badge.textContent = cat.label;
+  badge.style.background = cat.bg;
+  badge.style.color = cat.color;
+
+  document.getElementById('avg-pulse').textContent = avgP ? `❤️ ${avgP} bpm` : '';
+}
+
+let selectedFeeling = '';
+function selectFeeling(btn) {
+  document.querySelectorAll('.feeling-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedFeeling = btn.textContent;
+}
+
+function saveEntry() {
+  const readings = [
+    { s: +document.getElementById('s1').value, d: +document.getElementById('d1').value, p: +document.getElementById('p1').value },
+    { s: +document.getElementById('s2').value, d: +document.getElementById('d2').value, p: +document.getElementById('p2').value },
+    { s: +document.getElementById('s3').value, d: +document.getElementById('d3').value, p: +document.getElementById('p3').value },
+  ];
+
+  const valid = readings.filter(r => r.s && r.d);
+  if (!valid.length) { alert('Please enter at least one reading (systolic and diastolic).'); return; }
+
+  const avgS = Math.round(valid.reduce((a, r) => a + r.s, 0) / valid.length);
+  const avgD = Math.round(valid.reduce((a, r) => a + r.d, 0) / valid.length);
+  const pulseReadings = valid.filter(r => r.p);
+  const avgP = pulseReadings.length ? Math.round(pulseReadings.reduce((a, r) => a + r.p, 0) / pulseReadings.length) : null;
+
+  const entry = {
+    id: Date.now(),
+    date: document.getElementById('entry-date').value,
+    time: document.getElementById('entry-time').value,
+    readings,
+    avgS, avgD, avgP,
+    feeling: selectedFeeling,
+    notes: document.getElementById('notes').value.trim(),
+  };
+
+  const entries = load();
+  entries.unshift(entry);
+  save(entries);
+
+  const toast = document.getElementById('toast');
+  toast.style.display = 'block';
+  setTimeout(() => toast.style.display = 'none', 2500);
+
+  clearForm();
+}
+
+function clearForm() {
+  const now = new Date();
+  document.getElementById('entry-date').value = now.toISOString().split('T')[0];
+  document.getElementById('entry-time').value = now.toTimeString().slice(0, 5);
+  ['s1','d1','p1','s2','d2','p2','s3','d3','p3'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('notes').value = '';
+  document.querySelectorAll('.feeling-btn').forEach(b => b.classList.remove('selected'));
+  selectedFeeling = '';
+  calcAvg();
+}
+
+function renderHistory() {
+  const entries = load();
+  const wrap = document.getElementById('history-table-wrap');
+  if (!entries.length) {
+    wrap.innerHTML = '<div class="empty-state"><div class="big-icon">📋</div><p>No readings yet. Add your first one!</p></div>';
+    return;
+  }
+  wrap.innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Average</th>
+          <th>Pulse</th>
+          <th>Category</th>
+          <th>Feeling</th>
+          <th>Notes</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        ${entries.map(e => {
+          const cat = getCategory(e.avgS, e.avgD);
+          const dateStr = new Date(e.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+          return `<tr>
+            <td>${dateStr}</td>
+            <td>${e.time || '—'}</td>
+            <td class="bp-num">${e.avgS} / ${e.avgD}</td>
+            <td>${e.avgP ? e.avgP + ' bpm' : '—'}</td>
+            <td><span class="category-badge" style="background:${cat.bg};color:${cat.color}">${cat.label}</span></td>
+            <td>${e.feeling || '—'}</td>
+            <td style="max-width:160px;font-size:0.88rem;color:var(--muted)">${e.notes || '—'}</td>
+            <td><button class="delete-btn" onclick="deleteEntry(${e.id})" title="Delete">✕</button></td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>`;
+}
+
+function renderPrint() {
+  const entries = load();
+  const wrap = document.getElementById('print-table-wrap');
+  if (!entries.length) {
+    wrap.innerHTML = '<p style="color:var(--muted)">No readings to display.</p>';
+    return;
+  }
+  wrap.innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Reading 1</th>
+          <th>Reading 2</th>
+          <th>Reading 3</th>
+          <th>Average</th>
+          <th>Pulse</th>
+          <th>Category</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${entries.map(e => {
+          const cat = getCategory(e.avgS, e.avgD);
+          const dateStr = new Date(e.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+          const r = e.readings || [];
+          const fmt = (r) => r && r.s && r.d ? `${r.s}/${r.d}` : '—';
+          return `<tr>
+            <td>${dateStr}</td>
+            <td>${e.time || '—'}</td>
+            <td>${fmt(r[0])}</td>
+            <td>${fmt(r[1])}</td>
+            <td>${fmt(r[2])}</td>
+            <td><strong>${e.avgS}/${e.avgD}</strong></td>
+            <td>${e.avgP ? e.avgP : '—'}</td>
+            <td>${cat.label}</td>
+            <td>${e.notes || ''}</td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>`;
+}
+
+function deleteEntry(id) {
+  if (!confirm('Delete this reading?')) return;
+  const entries = load().filter(e => e.id !== id);
+  save(entries);
+  renderHistory();
+}
+
+function exportCSV() {
+  const entries = load();
+  const rows = [['Date','Time','Avg Systolic','Avg Diastolic','Avg Pulse','Category','Feeling','Notes']];
+  entries.forEach(e => {
+    const cat = getCategory(e.avgS, e.avgD);
+    rows.push([e.date, e.time, e.avgS, e.avgD, e.avgP || '', cat.label, e.feeling || '', e.notes || '']);
+  });
+  const csv = rows.map(r => r.map(c => `"${c}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = 'bp-readings.csv';
+  a.click();
+}
+
+function showView(v) {
+  ['log','history','print'].forEach(id => {
+    document.getElementById(`view-${id}`).style.display = id === v ? 'block' : 'none';
+  });
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    t.classList.toggle('active', ['log','history','print'][i] === v);
+  });
+  if (v === 'history') renderHistory();
+  if (v === 'print') renderPrint();
+}
+</script>
+</body>
+</html>

@@ -2,308 +2,565 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blood Pressure Tracker</title>
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="BP Tracker">
-<title>BP Tracker</title>
-<link rel="icon" type="image/png" href="/icon.png">
-<link rel="apple-touch-icon" href="/icon.png">
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#b84c4c">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-:root {
-  --bg: #080c10; --surface: #0f1419; --surface2: #161d26; --surface3: #1c2533;
-  --border: #242f3d; --border2: #2d3d52; --text: #e8f0f8; --muted: #6b7f96;
-  --muted2: #4a5a6e; --accent: #3b82f6; --accent2: #60a5fa; --normal: #22c55e;
-  --elevated: #f59e0b; --stage1: #f97316; --stage2: #ef4444; --crisis: #ff1744;
-}
-* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-body { font-family: 'Syne', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; max-width: 430px; margin: 0 auto; padding-bottom: 60px; }
-@keyframes fadeUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
-@keyframes spin { to { transform: rotate(360deg); } }
-.fade-up { animation: fadeUp 0.35s ease both; }
-.fade-up-2 { animation: fadeUp 0.35s 0.05s ease both; }
-.fade-up-3 { animation: fadeUp 0.35s 0.1s ease both; }
-.fade-up-4 { animation: fadeUp 0.35s 0.15s ease both; }
-.fade-up-5 { animation: fadeUp 0.35s 0.2s ease both; }
+  :root {
+    --bg: #f4f1ee;
+    --card: #ffffff;
+    --border: #e0dbd4;
+    --text: #1a1714;
+    --muted: #7a7068;
+    --accent: #b84c4c;
+    --accent-light: #f9edec;
+    --normal: #2d7a4f;
+    --normal-bg: #e8f5ef;
+    --elevated: #c47d1a;
+    --elevated-bg: #fdf3e3;
+    --stage1: #c45c1a;
+    --stage1-bg: #fdeee3;
+    --stage2: #b83232;
+    --stage2-bg: #fde8e8;
+    --crisis: #7a0000;
+    --crisis-bg: #ffd6d6;
+    --shadow: 0 2px 12px rgba(0,0,0,0.07);
+    --radius: 12px;
+  }
 
-.sync-bar { display:flex; align-items:center; gap:6px; padding:6px 20px; font-size:11px; font-family:'JetBrains Mono',monospace; color:var(--muted); background:var(--surface); border-bottom:1px solid var(--border); }
-.sync-dot { width:7px; height:7px; border-radius:50%; background:var(--muted2); flex-shrink:0; }
-.sync-dot.synced { background:var(--normal); }
-.sync-dot.syncing { border:2px solid var(--accent); background:transparent; animation:spin 0.8s linear infinite; border-top-color:transparent; }
-.sync-dot.error { background:var(--stage2); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
 
-.header { background:linear-gradient(180deg,#0f1419 0%,#080c10 100%); border-bottom:1px solid var(--border); padding:52px 20px 14px; position:sticky; top:0; z-index:100; }
-.header-top { display:flex; align-items:center; gap:12px; margin-bottom:16px; }
-.heart-bg { width:42px; height:42px; background:linear-gradient(135deg,#ef4444,#dc2626); border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:20px; box-shadow:0 0 20px rgba(239,68,68,0.35); flex-shrink:0; }
-.header-text { flex:1; }
-.header-title { font-size:22px; font-weight:800; letter-spacing:-0.5px; }
-.header-sub { font-size:11px; color:var(--muted); font-family:'JetBrains Mono',monospace; margin-top:1px; }
-.streak-badge { background:linear-gradient(135deg,#f59e0b22,#f59e0b11); border:1px solid #f59e0b44; border-radius:8px; padding:5px 10px; font-size:12px; font-weight:700; color:#f59e0b; font-family:'JetBrains Mono',monospace; display:none; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 32px 20px;
+  }
 
-.tabs { display:flex; background:var(--surface2); border-radius:12px; padding:3px; gap:2px; }
-.tab { flex:1; padding:9px 6px; border:none; border-radius:10px; font-family:'Syne',sans-serif; font-size:13px; font-weight:700; cursor:pointer; transition:all 0.2s; background:transparent; color:var(--muted); }
-.tab.active { background:var(--surface3); color:var(--text); box-shadow:0 2px 8px rgba(0,0,0,0.4); }
+  header {
+    max-width: 780px;
+    margin: 0 auto 32px;
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+  }
 
-.content { padding:16px; }
-.card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:12px; }
-.card-label { font-size:10px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:12px; font-family:'JetBrains Mono',monospace; }
+  header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.2rem;
+    color: var(--accent);
+    line-height: 1;
+  }
 
-.dt-row { display:flex; gap:10px; }
-.dt-field { flex:1; }
-.dt-field label { display:block; font-size:10px; color:var(--muted); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.8px; font-family:'JetBrains Mono',monospace; font-weight:600; }
-.dt-field input { width:100%; background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:11px 12px; color:var(--text); font-size:15px; font-family:'JetBrains Mono',monospace; outline:none; -webkit-appearance:none; transition:border-color 0.2s; }
-.dt-field input:focus { border-color:var(--accent); }
+  header p {
+    font-size: 0.95rem;
+    color: var(--muted);
+    font-weight: 300;
+  }
 
-.readings-header { display:grid; grid-template-columns:24px 1fr 1fr 1fr; gap:6px; margin-bottom:8px; padding:0 2px; }
-.readings-header span { font-size:10px; color:var(--muted2); text-align:center; text-transform:uppercase; letter-spacing:0.8px; font-family:'JetBrains Mono',monospace; font-weight:600; }
-.readings-header span:first-child { text-align:left; }
-.reading-row { display:grid; grid-template-columns:24px 1fr 1fr 1fr; gap:6px; margin-bottom:7px; align-items:center; }
-.reading-num { font-size:11px; color:var(--muted2); font-family:'JetBrains Mono',monospace; font-weight:600; text-align:center; }
-.reading-row input { background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:11px 4px; color:var(--text); font-size:18px; font-weight:600; text-align:center; font-family:'JetBrains Mono',monospace; outline:none; width:100%; -webkit-appearance:none; transition:border-color 0.2s,background 0.2s; }
-.reading-row input:focus { border-color:var(--accent); background:var(--surface3); }
-.reading-row input::placeholder { color:var(--border2); font-size:13px; }
+  .tabs {
+    max-width: 780px;
+    margin: 0 auto 24px;
+    display: flex;
+    gap: 8px;
+  }
 
-.avg-banner { margin-top:12px; border-radius:12px; padding:14px 16px; border:1px solid var(--border2); background:var(--surface2); display:none; animation:fadeUp 0.25s ease; }
-.avg-row { display:flex; align-items:center; gap:10px; }
-.avg-main { font-size:32px; font-weight:800; font-family:'JetBrains Mono',monospace; letter-spacing:-1px; line-height:1; }
-.avg-pulse { font-size:13px; color:var(--muted); font-family:'JetBrains Mono',monospace; }
-.avg-cat { margin-left:auto; font-size:12px; font-weight:700; padding:5px 12px; border-radius:20px; }
-.avg-sub { font-size:11px; color:var(--muted); margin-top:6px; font-family:'JetBrains Mono',monospace; }
+  .tab {
+    padding: 10px 24px;
+    border-radius: 100px;
+    border: 2px solid var(--border);
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
 
-.crisis-alert { background:linear-gradient(135deg,#ff174422,#ff174411); border:1px solid #ff174466; border-radius:12px; padding:12px 14px; margin-top:10px; display:none; }
-.crisis-alert-text { font-size:13px; font-weight:700; color:#ff1744; text-align:center; }
+  .tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
 
-.feeling-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; }
-.feeling-btn { padding:10px 4px; background:var(--surface2); border:1px solid var(--border); border-radius:10px; color:var(--muted); font-size:11px; font-family:'Syne',sans-serif; font-weight:600; cursor:pointer; text-align:center; transition:all 0.15s; line-height:1.4; }
-.feeling-btn .emoji { font-size:18px; display:block; margin-bottom:3px; }
-.feeling-btn.selected { background:rgba(59,130,246,0.15); border-color:var(--accent); color:var(--accent2); }
+  .tab:hover:not(.active) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
 
-.notes-input { width:100%; background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:12px; color:var(--text); font-size:14px; font-family:'Syne',sans-serif; resize:none; outline:none; height:80px; line-height:1.6; transition:border-color 0.2s; }
-.notes-input:focus { border-color:var(--accent); }
-.notes-input::placeholder { color:var(--muted2); }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    box-shadow: var(--shadow);
+    max-width: 780px;
+    margin: 0 auto 20px;
+  }
 
-.save-btn { width:100%; padding:17px; background:linear-gradient(135deg,#3b82f6,#2563eb); border:none; border-radius:14px; color:#fff; font-size:16px; font-weight:800; font-family:'Syne',sans-serif; cursor:pointer; transition:all 0.15s; letter-spacing:0.3px; margin-top:4px; box-shadow:0 4px 20px rgba(59,130,246,0.3); }
-.save-btn:active { transform:scale(0.98); opacity:0.9; }
-.save-btn.success { background:linear-gradient(135deg,#22c55e,#16a34a); box-shadow:0 4px 20px rgba(34,197,94,0.3); }
+  .card h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.3rem;
+    margin-bottom: 20px;
+    color: var(--text);
+  }
 
-.stats-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
-.stat-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px; }
-.stat-label { font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:0.8px; font-family:'JetBrains Mono',monospace; font-weight:600; margin-bottom:6px; }
-.stat-value { font-size:22px; font-weight:800; font-family:'JetBrains Mono',monospace; letter-spacing:-0.5px; line-height:1; }
-.stat-sub { font-size:11px; color:var(--muted); margin-top:4px; font-family:'JetBrains Mono',monospace; }
+  .row2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
 
-.chart-card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:12px; }
-.chart-wrap { position:relative; height:120px; margin-top:8px; }
-canvas#trendChart { width:100% !important; height:120px !important; }
+  .field label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
 
-.history-controls { display:flex; gap:8px; margin-bottom:14px; align-items:center; }
-.history-count { font-size:12px; color:var(--muted); font-family:'JetBrains Mono',monospace; flex:1; }
-.icon-btn { padding:8px 14px; background:var(--surface); border:1px solid var(--border); border-radius:10px; color:var(--text); font-size:13px; font-weight:700; font-family:'Syne',sans-serif; cursor:pointer; }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    color: var(--text);
+    background: var(--bg);
+    transition: border-color 0.2s;
+    outline: none;
+  }
 
-.entry-card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:14px; margin-bottom:10px; animation:fadeUp 0.25s ease both; }
-.entry-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px; }
-.entry-dt { font-size:12px; color:var(--muted); font-family:'JetBrains Mono',monospace; font-weight:500; }
-.entry-feeling-text { font-size:12px; color:var(--muted); margin-top:2px; }
-.entry-avg-row { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
-.entry-avg { font-size:28px; font-weight:800; font-family:'JetBrains Mono',monospace; letter-spacing:-0.5px; line-height:1; }
-.entry-pulse-badge { font-size:12px; color:var(--muted); font-family:'JetBrains Mono',monospace; background:var(--surface2); padding:3px 8px; border-radius:6px; }
-.cat-pill { margin-left:auto; font-size:11px; font-weight:700; padding:4px 10px; border-radius:20px; }
-.mini-readings { display:flex; gap:6px; margin-bottom:8px; }
-.mini-r { flex:1; background:var(--surface2); border-radius:8px; padding:7px 4px; text-align:center; border:1px solid var(--border); }
-.mini-r-val { font-size:12px; font-family:'JetBrains Mono',monospace; font-weight:600; color:var(--text); }
-.mini-r-pulse { font-size:10px; color:var(--muted); margin-top:2px; font-family:'JetBrains Mono',monospace; }
-.mini-r-num { font-size:10px; color:var(--muted2); margin-top:2px; }
-.entry-notes { font-size:13px; color:var(--muted); border-top:1px solid var(--border); padding-top:8px; margin-top:4px; line-height:1.6; font-style:italic; }
-.del-btn { background:none; border:none; color:var(--muted2); font-size:15px; cursor:pointer; padding:4px 6px; border-radius:6px; line-height:1; }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--accent);
+  }
 
-.device-id-row { display:flex; align-items:center; gap:8px; margin-top:8px; }
-.device-id-val { font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--accent2); background:var(--surface2); border-radius:8px; padding:8px 10px; flex:1; word-break:break-all; border:1px solid var(--border); }
-.copy-btn { padding:8px 12px; background:var(--surface2); border:1px solid var(--border); border-radius:8px; color:var(--text); font-size:12px; font-weight:700; font-family:'Syne',sans-serif; cursor:pointer; flex-shrink:0; }
+  .field textarea {
+    resize: vertical;
+    min-height: 80px;
+  }
 
-.ref-grid { display:flex; flex-direction:column; gap:6px; }
-.ref-row { display:flex; align-items:center; gap:10px; padding:10px 12px; background:var(--surface2); border-radius:10px; border:1px solid var(--border); }
-.ref-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
-.ref-label { font-size:13px; font-weight:700; flex:1; }
-.ref-range { font-size:11px; color:var(--muted); font-family:'JetBrains Mono',monospace; }
+  .readings-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+  }
 
-.empty-state { text-align:center; padding:48px 20px; color:var(--muted); }
-.empty-icon { font-size:44px; margin-bottom:12px; }
-.empty-text { font-size:14px; line-height:1.7; }
+  .reading-col {
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 16px;
+    border: 1px solid var(--border);
+  }
 
-.loading-overlay { position:fixed; inset:0; background:var(--bg); display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:999; gap:16px; }
-.loading-spinner { width:40px; height:40px; border:3px solid var(--border2); border-top-color:var(--accent); border-radius:50%; animation:spin 0.8s linear infinite; }
-.loading-text { font-size:13px; color:var(--muted); font-family:'JetBrains Mono',monospace; }
+  .reading-col h3 {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 12px;
+    text-align: center;
+  }
 
-@media print {
-  body { background:#fff; color:#000; max-width:100%; padding:0; }
-  .header,.tabs,#log-view,.history-controls,.del-btn,.chart-card,.stats-grid,.sync-bar,.device-card { display:none !important; }
-  #history-view { display:block !important; padding:0 !important; }
-  .entry-card { background:#fff; border:1px solid #ccc; break-inside:avoid; }
-  .entry-avg { color:#000 !important; }
-  .mini-r { background:#f5f5f5; }
-}
+  .reading-inputs {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .reading-inputs input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 2px solid var(--border);
+    border-radius: 7px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 500;
+    text-align: center;
+    color: var(--text);
+    background: white;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .reading-inputs input:focus {
+    border-color: var(--accent);
+  }
+
+  .reading-inputs .input-label {
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-align: center;
+    font-weight: 500;
+  }
+
+  .avg-box {
+    background: var(--accent-light);
+    border: 2px solid var(--accent);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .avg-box .avg-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+  }
+
+  .avg-box .avg-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .avg-box .avg-pulse {
+    font-size: 1rem;
+    color: var(--muted);
+    margin-left: auto;
+  }
+
+  .category-badge {
+    padding: 4px 14px;
+    border-radius: 100px;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .feelings {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .feeling-btn {
+    padding: 8px 16px;
+    border-radius: 100px;
+    border: 2px solid var(--border);
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--text);
+  }
+
+  .feeling-btn.selected {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+
+  .feeling-btn:hover:not(.selected) {
+    border-color: var(--accent);
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 12px;
+  }
+
+  .btn-primary {
+    padding: 14px 32px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    flex: 1;
+  }
+
+  .btn-primary:hover { opacity: 0.88; }
+
+  .btn-secondary {
+    padding: 14px 24px;
+    background: transparent;
+    color: var(--muted);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--muted);
+    color: var(--text);
+  }
+
+  .saved-toast {
+    background: var(--normal-bg);
+    color: var(--normal);
+    border: 1px solid var(--normal);
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: 500;
+    display: none;
+    margin-bottom: 12px;
+    max-width: 780px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* History */
+  .history-controls {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .history-controls .btn-secondary {
+    padding: 10px 20px;
+    font-size: 0.9rem;
+  }
+
+  .history-table-wrap {
+    overflow-x: auto;
+    margin-top: 20px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+
+  thead th {
+    text-align: left;
+    padding: 10px 14px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    border-bottom: 2px solid var(--border);
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+
+  tbody tr:hover { background: var(--bg); }
+
+  tbody td {
+    padding: 13px 14px;
+    vertical-align: middle;
+  }
+
+  .bp-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.15rem;
+  }
+
+  .delete-btn {
+    background: none;
+    border: none;
+    color: #ccc;
+    cursor: pointer;
+    font-size: 1.1rem;
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: color 0.2s;
+  }
+
+  .delete-btn:hover { color: var(--accent); }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--muted);
+  }
+
+  .empty-state .big-icon { font-size: 3rem; margin-bottom: 12px; }
+  .empty-state p { font-size: 1rem; }
+
+  /* Print */
+  @media print {
+    body { background: white; padding: 0; }
+    .tabs, .tab, .btn-row, .delete-btn, .history-controls { display: none !important; }
+    .card { box-shadow: none; border: none; }
+  }
+
+  @media (max-width: 600px) {
+    .readings-grid { grid-template-columns: 1fr; }
+    .row2 { grid-template-columns: 1fr; }
+    header { flex-direction: column; gap: 4px; }
+  }
 </style>
 </head>
 <body>
 
-<div class="loading-overlay" id="loading-overlay">
-  <div style="font-size:36px">❤️</div>
-  <div class="loading-spinner"></div>
-  <div class="loading-text">Connecting to cloud...</div>
+<header>
+  <h1>❤️ BP Tracker</h1>
+  <p>Blood pressure log · Three readings per sitting</p>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="showView('log')">Log Reading</button>
+  <button class="tab" onclick="showView('history')">History</button>
+  <button class="tab" onclick="showView('print')">Print for Doctor</button>
 </div>
 
-<div class="sync-bar">
-  <div class="sync-dot" id="sync-dot"></div>
-  <span id="sync-text">Connecting...</span>
-</div>
+<div id="toast" class="saved-toast">✅ Reading saved!</div>
 
-<div class="header">
-  <div class="header-top">
-    <div class="heart-bg">❤️</div>
-    <div class="header-text">
-      <div class="header-title">BP Tracker</div>
-      <div class="header-sub">3-reading average · cloud sync</div>
-    </div>
-    <div class="streak-badge" id="streak-badge">🔥 <span id="streak-num">0</span>d</div>
-  </div>
-  <div class="tabs">
-    <button class="tab active" onclick="switchTab('log',this)">📝 Log</button>
-    <button class="tab" onclick="switchTab('history',this)">📊 History (<span id="count">0</span>)</button>
-    <button class="tab" onclick="switchTab('guide',this)">ℹ️ Guide</button>
-  </div>
-</div>
+<!-- LOG VIEW -->
+<div id="view-log">
+  <div class="card">
+    <h2>New Reading</h2>
 
-<!-- LOG -->
-<div class="content" id="log-view">
-  <div class="card fade-up">
-    <div class="dt-row">
-      <div class="dt-field"><label>Date</label><input type="date" id="entry-date"></div>
-      <div class="dt-field"><label>Time</label><input type="time" id="entry-time"></div>
+    <div class="row2">
+      <div class="field">
+        <label>Date</label>
+        <input type="date" id="entry-date">
+      </div>
+      <div class="field">
+        <label>Time</label>
+        <input type="time" id="entry-time">
+      </div>
     </div>
-  </div>
-  <div class="card fade-up-2">
-    <div class="card-label">Three Readings — 1 Minute Apart</div>
-    <div class="readings-header"><span>#</span><span>SYS</span><span>DIA</span><span>PULSE</span></div>
-    <div class="reading-row">
-      <div class="reading-num">1</div>
-      <input type="number" id="s1" placeholder="120" inputmode="numeric" oninput="calcAvg()">
-      <input type="number" id="d1" placeholder="80" inputmode="numeric" oninput="calcAvg()">
-      <input type="number" id="p1" placeholder="—" inputmode="numeric" oninput="calcAvg()">
-    </div>
-    <div class="reading-row">
-      <div class="reading-num">2</div>
-      <input type="number" id="s2" placeholder="120" inputmode="numeric" oninput="calcAvg()">
-      <input type="number" id="d2" placeholder="80" inputmode="numeric" oninput="calcAvg()">
-      <input type="number" id="p2" placeholder="—" inputmode="numeric" oninput="calcAvg()">
-    </div>
-    <div class="reading-row">
-      <div class="reading-num">3</div>
-      <input type="number" id="s3" placeholder="120" inputmode="numeric" oninput="calcAvg()">
-      <input type="number" id="d3" placeholder="80" inputmode="numeric" oninput="calcAvg()">
-      <input type="number" id="p3" placeholder="—" inputmode="numeric" oninput="calcAvg()">
-    </div>
-    <div class="avg-banner" id="avg-banner">
-      <div class="avg-row">
-        <div>
-          <div style="font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:4px;">Average</div>
-          <div class="avg-main" id="avg-main">—</div>
+
+    <div class="readings-grid">
+      <div class="reading-col">
+        <h3>Reading 1</h3>
+        <div class="reading-inputs">
+          <input type="number" id="s1" placeholder="120" oninput="calcAvg()" min="60" max="250">
+          <div class="input-label">Systolic</div>
+          <input type="number" id="d1" placeholder="80" oninput="calcAvg()" min="40" max="150">
+          <div class="input-label">Diastolic</div>
+          <input type="number" id="p1" placeholder="72" oninput="calcAvg()" min="30" max="200">
+          <div class="input-label">Pulse</div>
         </div>
-        <div class="avg-pulse" id="avg-pulse"></div>
-        <div class="avg-cat" id="avg-cat"></div>
       </div>
-      <div class="avg-sub" id="avg-sub"></div>
-    </div>
-    <div class="crisis-alert" id="crisis-alert">
-      <div class="crisis-alert-text">⚠️ HYPERTENSIVE CRISIS — Seek immediate medical attention if symptoms present</div>
-    </div>
-  </div>
-  <div class="card fade-up-3">
-    <div class="card-label">How Are You Feeling?</div>
-    <div class="feeling-grid">
-      <button class="feeling-btn" onclick="selectFeeling(this,'😊 Good')"><span class="emoji">😊</span>Good</button>
-      <button class="feeling-btn" onclick="selectFeeling(this,'😐 OK')"><span class="emoji">😐</span>OK</button>
-      <button class="feeling-btn" onclick="selectFeeling(this,'😟 Stressed')"><span class="emoji">😟</span>Stressed</button>
-      <button class="feeling-btn" onclick="selectFeeling(this,'😴 Tired')"><span class="emoji">😴</span>Tired</button>
-      <button class="feeling-btn" onclick="selectFeeling(this,'🤕 Unwell')"><span class="emoji">🤕</span>Unwell</button>
-    </div>
-  </div>
-  <div class="card fade-up-4">
-    <div class="card-label">Notes</div>
-    <textarea class="notes-input" id="notes" placeholder="Medication taken, activity level, stress, symptoms..."></textarea>
-  </div>
-  <button class="save-btn fade-up-5" id="save-btn" onclick="saveEntry()">Save Reading</button>
-</div>
-
-<!-- HISTORY -->
-<div class="content" id="history-view" style="display:none">
-  <div class="stats-grid" id="stats-grid" style="display:none">
-    <div class="stat-card"><div class="stat-label">7-Day Avg</div><div class="stat-value" id="stat-7d">—</div><div class="stat-sub" id="stat-7d-cat">—</div></div>
-    <div class="stat-card"><div class="stat-label">30-Day Avg</div><div class="stat-value" id="stat-30d">—</div><div class="stat-sub" id="stat-30d-cat">—</div></div>
-    <div class="stat-card"><div class="stat-label">Total Readings</div><div class="stat-value" id="stat-total">0</div><div class="stat-sub">sessions logged</div></div>
-    <div class="stat-card"><div class="stat-label">Avg Pulse</div><div class="stat-value" id="stat-pulse">—</div><div class="stat-sub">beats per min</div></div>
-  </div>
-  <div class="chart-card" id="chart-card" style="display:none">
-    <div class="card-label">Trend — Systolic / Diastolic</div>
-    <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
-  </div>
-  <div class="history-controls">
-    <div class="history-count" id="history-count">0 readings</div>
-    <button class="icon-btn" onclick="exportCSV()">📊 CSV</button>
-    <button class="icon-btn" onclick="window.print()">🖨️ PDF</button>
-  </div>
-  <div id="entries-list">
-    <div class="empty-state"><div class="empty-icon">📊</div><div class="empty-text">No readings yet.<br>Log your first reading!</div></div>
-  </div>
-</div>
-
-<!-- GUIDE -->
-<div class="content" id="guide-view" style="display:none">
-  <div class="card fade-up">
-    <div class="card-label">AHA Blood Pressure Categories</div>
-    <div class="ref-grid">
-      <div class="ref-row"><div class="ref-dot" style="background:#22c55e"></div><div class="ref-label" style="color:#22c55e">Normal</div><div class="ref-range">Below 120/80</div></div>
-      <div class="ref-row"><div class="ref-dot" style="background:#f59e0b"></div><div class="ref-label" style="color:#f59e0b">Elevated</div><div class="ref-range">120–129 / &lt;80</div></div>
-      <div class="ref-row"><div class="ref-dot" style="background:#f97316"></div><div class="ref-label" style="color:#f97316">High Stage 1</div><div class="ref-range">130–139 / 80–89</div></div>
-      <div class="ref-row"><div class="ref-dot" style="background:#ef4444"></div><div class="ref-label" style="color:#ef4444">High Stage 2</div><div class="ref-range">140+ / 90+</div></div>
-      <div class="ref-row"><div class="ref-dot" style="background:#ff1744"></div><div class="ref-label" style="color:#ff1744">Crisis</div><div class="ref-range">180+ / 120+</div></div>
-    </div>
-  </div>
-  <div class="card fade-up-2">
-    <div class="card-label">Tips for Accurate Readings</div>
-    <div style="display:flex;flex-direction:column;gap:10px;">
-      <div style="display:flex;gap:10px;align-items:flex-start"><div style="font-size:18px;flex-shrink:0">🪑</div><div style="font-size:14px;line-height:1.6;color:var(--muted)">Sit quietly for <strong style="color:var(--text)">5 minutes</strong> before taking your reading.</div></div>
-      <div style="display:flex;gap:10px;align-items:flex-start"><div style="font-size:18px;flex-shrink:0">⏱️</div><div style="font-size:14px;line-height:1.6;color:var(--muted)">Take <strong style="color:var(--text)">3 readings, 1 minute apart</strong> and use the average.</div></div>
-      <div style="display:flex;gap:10px;align-items:flex-start"><div style="font-size:18px;flex-shrink:0">☕</div><div style="font-size:14px;line-height:1.6;color:var(--muted)">Avoid <strong style="color:var(--text)">caffeine, exercise, smoking</strong> for 30 min before.</div></div>
-      <div style="display:flex;gap:10px;align-items:flex-start"><div style="font-size:18px;flex-shrink:0">💪</div><div style="font-size:14px;line-height:1.6;color:var(--muted)">Cuff on <strong style="color:var(--text)">bare upper arm</strong> at heart level. Don't talk.</div></div>
-      <div style="display:flex;gap:10px;align-items:flex-start"><div style="font-size:18px;flex-shrink:0">📅</div><div style="font-size:14px;line-height:1.6;color:var(--muted)">Measure at the <strong style="color:var(--text)">same time each day</strong> for consistency.</div></div>
-    </div>
-  </div>
-  <div class="card fade-up-3 device-card">
-    <div class="card-label">Your Device ID</div>
-    <div style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:10px;">Save this code to restore your data on a new device or browser.</div>
-    <div class="device-id-row">
-      <div class="device-id-val" id="device-id-display">Loading...</div>
-      <button class="copy-btn" id="copy-btn" onclick="copyDeviceId()">Copy</button>
-    </div>
-    <div style="margin-top:12px;">
-      <div style="font-size:11px;color:var(--muted);margin-bottom:6px;font-family:'JetBrains Mono',monospace;">RESTORE FROM ANOTHER DEVICE</div>
-      <div style="display:flex;gap:8px;">
-        <input type="text" id="restore-input" placeholder="Paste device ID here" style="flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--text);font-size:12px;font-family:'JetBrains Mono',monospace;outline:none;">
-        <button class="copy-btn" onclick="restoreDeviceId()">Restore</button>
+      <div class="reading-col">
+        <h3>Reading 2</h3>
+        <div class="reading-inputs">
+          <input type="number" id="s2" placeholder="120" oninput="calcAvg()" min="60" max="250">
+          <div class="input-label">Systolic</div>
+          <input type="number" id="d2" placeholder="80" oninput="calcAvg()" min="40" max="150">
+          <div class="input-label">Diastolic</div>
+          <input type="number" id="p2" placeholder="72" oninput="calcAvg()" min="30" max="200">
+          <div class="input-label">Pulse</div>
+        </div>
+      </div>
+      <div class="reading-col">
+        <h3>Reading 3</h3>
+        <div class="reading-inputs">
+          <input type="number" id="s3" placeholder="120" oninput="calcAvg()" min="60" max="250">
+          <div class="input-label">Systolic</div>
+          <input type="number" id="d3" placeholder="80" oninput="calcAvg()" min="40" max="150">
+          <div class="input-label">Diastolic</div>
+          <input type="number" id="p3" placeholder="72" oninput="calcAvg()" min="30" max="200">
+          <div class="input-label">Pulse</div>
+        </div>
       </div>
     </div>
-  </div>
-  <div class="card fade-up-4" style="border-color:#ef444433;background:linear-gradient(135deg,#ef444408,var(--surface))">
-    <div class="card-label" style="color:#ef4444">When to Seek Help</div>
-    <div style="font-size:14px;line-height:1.7;color:var(--muted)">Call your doctor if readings are consistently <strong style="color:var(--text)">130/80 or higher</strong>.<br><br>Go to the ER or call 911 if readings reach <strong style="color:#ff1744">180/120 or higher</strong>, especially with headache, chest pain, or vision changes.</div>
+
+    <div class="avg-box" id="avg-box">
+      <div>
+        <div class="avg-label">Average</div>
+        <div class="avg-value" id="avg-display">— / —</div>
+      </div>
+      <span class="category-badge" id="cat-badge"></span>
+      <span class="avg-pulse" id="avg-pulse"></span>
+    </div>
+
+    <div class="field" style="margin-bottom:16px">
+      <label>How are you feeling?</label>
+      <div class="feelings" id="feelings">
+        <button class="feeling-btn" onclick="selectFeeling(this)">😊 Good</button>
+        <button class="feeling-btn" onclick="selectFeeling(this)">😐 OK</button>
+        <button class="feeling-btn" onclick="selectFeeling(this)">😟 Stressed</button>
+        <button class="feeling-btn" onclick="selectFeeling(this)">😴 Tired</button>
+        <button class="feeling-btn" onclick="selectFeeling(this)">🤕 Unwell</button>
+        <button class="feeling-btn" onclick="selectFeeling(this)">☕ Had caffeine</button>
+        <button class="feeling-btn" onclick="selectFeeling(this)">🏃 Just exercised</button>
+      </div>
+    </div>
+
+    <div class="field" style="margin-bottom:20px">
+      <label>Notes</label>
+      <textarea id="notes" placeholder="Anything else worth noting..."></textarea>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-primary" onclick="saveEntry()">Save Reading</button>
+      <button class="btn-secondary" onclick="clearForm()">Clear</button>
+    </div>
   </div>
 </div>
 
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+<!-- HISTORY VIEW -->
+<div id="view-history" style="display:none">
+  <div class="card">
+    <h2>Reading History</h2>
+    <div class="history-controls">
+      <button class="btn-secondary" onclick="window.print()">🖨️ Print</button>
+      <button class="btn-secondary" onclick="exportCSV()">📥 Export CSV</button>
+    </div>
+    <div class="history-table-wrap" id="history-table-wrap"></div>
+  </div>
+</div>
 
+<!-- PRINT VIEW -->
+<div id="view-print" style="display:none">
+  <div class="card">
+    <h2>Doctor's Report</h2>
+    <div class="row2" style="margin-bottom:20px">
+      <div class="field">
+        <label>Patient Name</label>
+        <input type="text" id="pt-name" placeholder="Your name">
+      </div>
+      <div class="field">
+        <label>Date of Birth</label>
+        <input type="date" id="pt-dob">
+      </div>
+      <div class="field">
+        <label>Doctor's Name</label>
+        <input type="text" id="pt-doctor" placeholder="Dr. ...">
+      </div>
+      <div class="field">
+        <label>Date Range (for notes)</label>
+        <input type="text" id="pt-range" placeholder="e.g. April – May 2026">
+      </div>
+    </div>
+    <button class="btn-primary" style="max-width:200px" onclick="window.print()">🖨️ Print / Save PDF</button>
+    <div style="margin-top:24px" id="print-table-wrap"></div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script>
 const firebaseConfig = {
   apiKey: "AIzaSyDKhcQOo3CEWZ_DJpCRbB1FM-6t1s5pzCE",
   authDomain: "bp-tracker-bp.firebaseapp.com",
@@ -313,292 +570,227 @@ const firebaseConfig = {
   appId: "1:1088693971786:web:bd37df453c4d9988d7afb3"
 };
 
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const entriesRef = db.collection('bp_entries');
 
-// DEVICE ID
-function getDeviceId() {
-  let id = localStorage.getItem('bp_device_id');
-  if (!id) {
-    id = 'dev_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
-    localStorage.setItem('bp_device_id', id);
-  }
-  return id;
-}
-let deviceId = getDeviceId();
-document.getElementById('device-id-display').textContent = deviceId;
-
-window.copyDeviceId = function() {
-  navigator.clipboard.writeText(deviceId).then(() => {
-    const btn = document.getElementById('copy-btn');
-    btn.textContent = 'Copied!';
-    setTimeout(() => btn.textContent = 'Copy', 2000);
-  });
-};
-
-window.restoreDeviceId = function() {
-  const val = document.getElementById('restore-input').value.trim();
-  if (!val.startsWith('dev_')) { alert('Invalid device ID — must start with dev_'); return; }
-  if (!confirm('Replace current data view with restored device?')) return;
-  localStorage.setItem('bp_device_id', val);
-  deviceId = val;
-  document.getElementById('device-id-display').textContent = deviceId;
-  document.getElementById('restore-input').value = '';
-  setupListener();
-};
-
-// SYNC STATUS
-function setSyncStatus(status, text) {
-  document.getElementById('sync-dot').className = 'sync-dot ' + status;
-  document.getElementById('sync-text').textContent = text;
-}
-
-// STATE
-let entries = [];
-let selectedFeeling = '';
-
-initDateTime();
-
-function initDateTime() {
+// Auto-fill date/time and load history
+window.addEventListener('load', () => {
   const now = new Date();
-  document.getElementById('entry-date').value = now.toISOString().split('T')[0];
-  document.getElementById('entry-time').value = now.toTimeString().slice(0,5);
+  document.getElementById('entry-date').value = now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+  document.getElementById('entry-time').value = now.toTimeString().slice(0, 5);
+});
+
+function getCategory(sys, dia) {
+  if (!sys || !dia) return null;
+  const s = Number(sys), d = Number(dia);
+  if (s >= 180 || d >= 120) return { label: 'Crisis', color: '#7a0000', bg: '#ffd6d6' };
+  if (s >= 140 || d >= 90)  return { label: 'High Stage 2', color: '#b83232', bg: '#fde8e8' };
+  if (s >= 130 || d >= 80)  return { label: 'High Stage 1', color: '#c45c1a', bg: '#fdeee3' };
+  if (s >= 120)              return { label: 'Elevated', color: '#c47d1a', bg: '#fdf3e3' };
+  return { label: 'Normal', color: '#2d7a4f', bg: '#e8f5ef' };
 }
 
-// FIRESTORE LISTENER
-function setupListener() {
-  setSyncStatus('syncing', 'Connecting...');
-  const q = query(collection(db, 'users', deviceId, 'readings'), orderBy('createdAt', 'desc'));
-  onSnapshot(q, (snapshot) => {
-    entries = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-    document.getElementById('loading-overlay').style.display = 'none';
-    setSyncStatus('synced', 'Synced to cloud');
-    updateAll();
-    if (document.getElementById('history-view').style.display !== 'none') renderHistory();
-  }, (err) => {
-    document.getElementById('loading-overlay').style.display = 'none';
-    setSyncStatus('error', 'Sync error — check connection');
-    console.error(err);
-  });
+function calcAvg() {
+  const readings = [
+    { s: +document.getElementById('s1').value, d: +document.getElementById('d1').value, p: +document.getElementById('p1').value },
+    { s: +document.getElementById('s2').value, d: +document.getElementById('d2').value, p: +document.getElementById('p2').value },
+    { s: +document.getElementById('s3').value, d: +document.getElementById('d3').value, p: +document.getElementById('p3').value },
+  ].filter(r => r.s && r.d);
+
+  if (!readings.length) {
+    document.getElementById('avg-display').textContent = '— / —';
+    document.getElementById('cat-badge').textContent = '';
+    document.getElementById('cat-badge').style = '';
+    document.getElementById('avg-pulse').textContent = '';
+    return;
+  }
+
+  const avgS = Math.round(readings.reduce((a, r) => a + r.s, 0) / readings.length);
+  const avgD = Math.round(readings.reduce((a, r) => a + r.d, 0) / readings.length);
+  const pulseReadings = readings.filter(r => r.p);
+  const avgP = pulseReadings.length ? Math.round(pulseReadings.reduce((a, r) => a + r.p, 0) / pulseReadings.length) : null;
+
+  document.getElementById('avg-display').textContent = `${avgS} / ${avgD}`;
+
+  const cat = getCategory(avgS, avgD);
+  const badge = document.getElementById('cat-badge');
+  badge.textContent = cat.label;
+  badge.style.background = cat.bg;
+  badge.style.color = cat.color;
+
+  document.getElementById('avg-pulse').textContent = avgP ? `❤️ ${avgP} bpm` : '';
 }
-setupListener();
 
-// TABS
-window.switchTab = function(tab, el) {
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  el.classList.add('active');
-  ['log','history','guide'].forEach(v => {
-    document.getElementById(v+'-view').style.display = v===tab ? 'block' : 'none';
-  });
-  if (tab === 'history') renderHistory();
-};
-
-// FEELING
-window.selectFeeling = function(btn, val) {
+let selectedFeeling = '';
+function selectFeeling(btn) {
   document.querySelectorAll('.feeling-btn').forEach(b => b.classList.remove('selected'));
   btn.classList.add('selected');
-  selectedFeeling = val;
-};
-
-// CATEGORY
-function getCategory(sys, dia) {
-  const s=+sys, d=+dia;
-  if (!s||!d) return null;
-  if (s>=180||d>=120) return {label:'CRISIS',color:'#ff1744',bg:'rgba(255,23,68,0.12)'};
-  if (s>=140||d>=90)  return {label:'High Stage 2',color:'#ef4444',bg:'rgba(239,68,68,0.12)'};
-  if (s>=130||d>=80)  return {label:'High Stage 1',color:'#f97316',bg:'rgba(249,115,22,0.12)'};
-  if (s>=120&&d<80)   return {label:'Elevated',color:'#f59e0b',bg:'rgba(245,158,11,0.12)'};
-  return {label:'Normal',color:'#22c55e',bg:'rgba(34,197,94,0.12)'};
+  selectedFeeling = btn.textContent;
 }
 
-// CALC AVG
-window.calcAvg = function() {
-  const rows = [
-    {s:+document.getElementById('s1').value,d:+document.getElementById('d1').value,p:+document.getElementById('p1').value},
-    {s:+document.getElementById('s2').value,d:+document.getElementById('d2').value,p:+document.getElementById('p2').value},
-    {s:+document.getElementById('s3').value,d:+document.getElementById('d3').value,p:+document.getElementById('p3').value},
-  ].filter(r=>r.s&&r.d);
-  const banner=document.getElementById('avg-banner'), crisis=document.getElementById('crisis-alert');
-  if (!rows.length) { banner.style.display='none'; crisis.style.display='none'; return; }
-  const avgS=Math.round(rows.reduce((a,r)=>a+r.s,0)/rows.length);
-  const avgD=Math.round(rows.reduce((a,r)=>a+r.d,0)/rows.length);
-  const pRows=rows.filter(r=>r.p);
-  const avgP=pRows.length?Math.round(pRows.reduce((a,r)=>a+r.p,0)/pRows.length):null;
-  const cat=getCategory(avgS,avgD);
-  document.getElementById('avg-main').textContent=`${avgS}/${avgD}`;
-  document.getElementById('avg-main').style.color=cat?cat.color:'var(--text)';
-  document.getElementById('avg-pulse').textContent=avgP?`♥ ${avgP} bpm`:'';
-  const catEl=document.getElementById('avg-cat');
-  if(cat){catEl.textContent=cat.label;catEl.style.color=cat.color;catEl.style.background=cat.bg;}
-  document.getElementById('avg-sub').textContent=rows.length<3?`Based on ${rows.length} of 3 readings`:'Average of all 3 readings';
-  banner.style.display='block';
-  crisis.style.display=(avgS>=180||avgD>=120)?'block':'none';
-};
+async function saveEntry() {
+  const readings = [
+    { s: +document.getElementById('s1').value, d: +document.getElementById('d1').value, p: +document.getElementById('p1').value },
+    { s: +document.getElementById('s2').value, d: +document.getElementById('d2').value, p: +document.getElementById('p2').value },
+    { s: +document.getElementById('s3').value, d: +document.getElementById('d3').value, p: +document.getElementById('p3').value },
+  ];
 
-// SAVE
-window.saveEntry = async function() {
-  const date=document.getElementById('entry-date').value;
-  const time=document.getElementById('entry-time').value;
-  const readings=[
-    {s:document.getElementById('s1').value,d:document.getElementById('d1').value,p:document.getElementById('p1').value},
-    {s:document.getElementById('s2').value,d:document.getElementById('d2').value,p:document.getElementById('p2').value},
-    {s:document.getElementById('s3').value,d:document.getElementById('d3').value,p:document.getElementById('p3').value},
-  ].filter(r=>r.s&&r.d);
-  if (!date||!readings.length) { alert('Please enter a date and at least one reading.'); return; }
-  const avgS=Math.round(readings.reduce((a,r)=>a+(+r.s),0)/readings.length);
-  const avgD=Math.round(readings.reduce((a,r)=>a+(+r.d),0)/readings.length);
-  const pArr=readings.filter(r=>r.p);
-  const avgP=pArr.length?Math.round(pArr.reduce((a,r)=>a+(+r.p),0)/pArr.length):null;
-  setSyncStatus('syncing','Saving...');
+  const valid = readings.filter(r => r.s && r.d);
+  if (!valid.length) { alert('Please enter at least one reading (systolic and diastolic).'); return; }
+
+  const avgS = Math.round(valid.reduce((a, r) => a + r.s, 0) / valid.length);
+  const avgD = Math.round(valid.reduce((a, r) => a + r.d, 0) / valid.length);
+  const pulseReadings = valid.filter(r => r.p);
+  const avgP = pulseReadings.length ? Math.round(pulseReadings.reduce((a, r) => a + r.p, 0) / pulseReadings.length) : null;
+
+  const entry = {
+    date: document.getElementById('entry-date').value,
+    time: document.getElementById('entry-time').value,
+    readings,
+    avgS, avgD, avgP,
+    feeling: selectedFeeling,
+    notes: document.getElementById('notes').value.trim(),
+    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+  };
+
   try {
-    await addDoc(collection(db,'users',deviceId,'readings'),{
-      date,time,readings,avgS,avgD,avgP,
-      feeling:selectedFeeling,
-      notes:document.getElementById('notes').value,
-      createdAt:Date.now()
-    });
-    ['s1','d1','p1','s2','d2','p2','s3','d3','p3'].forEach(id=>document.getElementById(id).value='');
-    document.getElementById('notes').value='';
-    document.querySelectorAll('.feeling-btn').forEach(b=>b.classList.remove('selected'));
-    selectedFeeling='';
-    document.getElementById('avg-banner').style.display='none';
-    document.getElementById('crisis-alert').style.display='none';
-    initDateTime();
-    const btn=document.getElementById('save-btn');
-    btn.textContent='✓ Saved to Cloud!';
-    btn.classList.add('success');
-    setTimeout(()=>{btn.textContent='Save Reading';btn.classList.remove('success');},2000);
-  } catch(e) { setSyncStatus('error','Save failed'); alert('Error saving. Check your connection.'); }
-};
-
-// DELETE
-window.deleteEntry = async function(id) {
-  if (!confirm('Delete this reading?')) return;
-  try { await deleteDoc(doc(db,'users',deviceId,'readings',id)); }
-  catch(e) { alert('Error deleting.'); }
-};
-
-// UPDATE ALL
-function updateAll() {
-  document.getElementById('count').textContent=entries.length;
-  document.getElementById('history-count').textContent=`${entries.length} reading${entries.length!==1?'s':''}`;
-  updateStreak();
-}
-
-function updateStreak() {
-  if (!entries.length) { document.getElementById('streak-badge').style.display='none'; return; }
-  const dates=[...new Set(entries.map(e=>e.date))].sort().reverse();
-  let streak=0;
-  const today=new Date().toISOString().split('T')[0];
-  let check=today;
-  for (let d of dates) {
-    if (d===check) { streak++; const p=new Date(check); p.setDate(p.getDate()-1); check=p.toISOString().split('T')[0]; }
-    else break;
+    await entriesRef.add(entry);
+    const toast = document.getElementById('toast');
+    toast.style.display = 'block';
+    setTimeout(() => toast.style.display = 'none', 2500);
+    clearForm();
+  } catch (err) {
+    alert('Error saving: ' + err.message);
   }
-  const badge=document.getElementById('streak-badge');
-  if (streak>1) { document.getElementById('streak-num').textContent=streak; badge.style.display='flex'; }
-  else badge.style.display='none';
 }
 
-function calcPeriodAvg(days) {
-  const cutoff=new Date(); cutoff.setDate(cutoff.getDate()-days);
-  const cutStr=cutoff.toISOString().split('T')[0];
-  const filtered=entries.filter(e=>e.date>=cutStr);
-  if (!filtered.length) return null;
-  return {s:Math.round(filtered.reduce((a,e)=>a+e.avgS,0)/filtered.length),d:Math.round(filtered.reduce((a,e)=>a+e.avgD,0)/filtered.length)};
+function clearForm() {
+  const now = new Date();
+  document.getElementById('entry-date').value = now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+  document.getElementById('entry-time').value = now.toTimeString().slice(0, 5);
+  ['s1','d1','p1','s2','d2','p2','s3','d3','p3'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('notes').value = '';
+  document.querySelectorAll('.feeling-btn').forEach(b => b.classList.remove('selected'));
+  selectedFeeling = '';
+  calcAvg();
 }
 
-function drawChart() {
-  const canvas=document.getElementById('trendChart');
-  const ctx=canvas.getContext('2d');
-  const recent=[...entries].reverse().slice(-14);
-  if (recent.length<2) { document.getElementById('chart-card').style.display='none'; return; }
-  document.getElementById('chart-card').style.display='block';
-  const dpr=window.devicePixelRatio||1;
-  const W=canvas.offsetWidth*dpr||380, H=120*dpr;
-  canvas.width=W; canvas.height=H; ctx.scale(dpr,dpr);
-  const w=W/dpr, h=H/dpr;
-  const sysVals=recent.map(e=>e.avgS), diaVals=recent.map(e=>e.avgD);
-  const allVals=[...sysVals,...diaVals];
-  const minV=Math.min(...allVals)-10, maxV=Math.max(...allVals)+10;
-  const pad={t:10,r:10,b:24,l:30}, cw=w-pad.l-pad.r, ch=h-pad.t-pad.b;
-  ctx.clearRect(0,0,w,h);
-  [120,130,140].forEach(v=>{
-    if(v>=minV&&v<=maxV){
-      const y=pad.t+ch-((v-minV)/(maxV-minV))*ch;
-      ctx.beginPath();ctx.strokeStyle='rgba(255,255,255,0.06)';ctx.lineWidth=1;ctx.setLineDash([4,4]);
-      ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+cw,y);ctx.stroke();ctx.setLineDash([]);
-      ctx.fillStyle='rgba(107,127,150,0.8)';ctx.font='9px JetBrains Mono,monospace';ctx.fillText(v,0,y+3);
+async function renderHistory() {
+  const wrap = document.getElementById('history-table-wrap');
+  wrap.innerHTML = '<div class="empty-state"><div class="big-icon">⏳</div><p>Loading...</p></div>';
+  try {
+    const snapshot = await entriesRef.orderBy('createdAt', 'desc').get();
+    if (snapshot.empty) {
+      wrap.innerHTML = '<div class="empty-state"><div class="big-icon">📋</div><p>No readings yet. Add your first one!</p></div>';
+      return;
     }
-  });
-  function drawLine(vals,color){
-    ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=2;ctx.lineJoin='round';ctx.lineCap='round';
-    vals.forEach((v,i)=>{const x=pad.l+(i/(vals.length-1))*cw,y=pad.t+ch-((v-minV)/(maxV-minV))*ch;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
-    ctx.stroke();
-    vals.forEach((v,i)=>{const x=pad.l+(i/(vals.length-1))*cw,y=pad.t+ch-((v-minV)/(maxV-minV))*ch;ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();});
-  }
-  drawLine(sysVals,'#ef4444'); drawLine(diaVals,'#3b82f6');
-  ctx.fillStyle='rgba(107,127,150,0.9)';ctx.font='9px JetBrains Mono,monospace';
-  if(recent.length>0){
-    ctx.textAlign='left';ctx.fillText(recent[0].date.slice(5).replace('-','/'),pad.l,h-6);
-    ctx.textAlign='right';ctx.fillText(recent[recent.length-1].date.slice(5).replace('-','/'),pad.l+cw,h-6);
+    const entries = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    wrap.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Average</th>
+            <th>Pulse</th>
+            <th>Category</th>
+            <th>Feeling</th>
+            <th>Notes</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          ${entries.map(e => {
+            const cat = getCategory(e.avgS, e.avgD);
+            const dateStr = new Date(e.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            return `<tr>
+              <td>${dateStr}</td>
+              <td>${e.time || '—'}</td>
+              <td class="bp-num">${e.avgS} / ${e.avgD}</td>
+              <td>${e.avgP ? e.avgP + ' bpm' : '—'}</td>
+              <td><span class="category-badge" style="background:${cat.bg};color:${cat.color}">${cat.label}</span></td>
+              <td>${e.feeling || '—'}</td>
+              <td style="max-width:160px;font-size:0.88rem;color:var(--muted)">${e.notes || '—'}</td>
+              <td><button class="delete-btn" onclick="deleteEntry('${e.id}')" title="Delete">✕</button></td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>`;
+  } catch (err) {
+    wrap.innerHTML = '<p style="color:red">Error loading: ' + err.message + '</p>';
   }
 }
 
-function renderHistory() {
-  const s7=calcPeriodAvg(7),s30=calcPeriodAvg(30);
-  if(entries.length){
-    document.getElementById('stats-grid').style.display='grid';
-    const c7=s7?getCategory(s7.s,s7.d):null, c30=s30?getCategory(s30.s,s30.d):null;
-    document.getElementById('stat-7d').textContent=s7?`${s7.s}/${s7.d}`:'—';
-    document.getElementById('stat-7d').style.color=c7?c7.color:'var(--text)';
-    document.getElementById('stat-7d-cat').textContent=c7?c7.label:'No data';
-    document.getElementById('stat-30d').textContent=s30?`${s30.s}/${s30.d}`:'—';
-    document.getElementById('stat-30d').style.color=c30?c30.color:'var(--text)';
-    document.getElementById('stat-30d-cat').textContent=c30?c30.label:'No data';
-    document.getElementById('stat-total').textContent=entries.length;
-    const pE=entries.filter(e=>e.avgP);
-    document.getElementById('stat-pulse').textContent=pE.length?Math.round(pE.reduce((a,e)=>a+e.avgP,0)/pE.length):'—';
-  } else { document.getElementById('stats-grid').style.display='none'; }
-  setTimeout(drawChart,50);
-  const list=document.getElementById('entries-list');
-  if(!entries.length){list.innerHTML=`<div class="empty-state"><div class="empty-icon">📊</div><div class="empty-text">No readings yet.<br>Log your first reading!</div></div>`;return;}
-  list.innerHTML=entries.map(en=>{
-    const cat=getCategory(en.avgS,en.avgD);
-    const catHtml=cat?`<span class="cat-pill" style="color:${cat.color};background:${cat.bg}">${cat.label}</span>`:'';
-    const readingsHtml=(en.readings||[]).map((r,i)=>`<div class="mini-r"><div class="mini-r-val">${r.s}/${r.d}</div>${r.p?`<div class="mini-r-pulse">♥${r.p}</div>`:''}<div class="mini-r-num">#${i+1}</div></div>`).join('');
-    return `<div class="entry-card"><div class="entry-top"><div><div class="entry-dt">${formatDate(en.date)} · ${en.time||''}</div>${en.feeling?`<div class="entry-feeling-text">${en.feeling}</div>`:''}</div><button class="del-btn" onclick="deleteEntry('${en.id}')">🗑</button></div><div class="entry-avg-row"><div class="entry-avg" style="color:${cat?cat.color:'var(--text)'}">${en.avgS}/${en.avgD}</div>${en.avgP?`<div class="entry-pulse-badge">♥ ${en.avgP}</div>`:''}${catHtml}</div><div class="mini-readings">${readingsHtml}</div>${en.notes?`<div class="entry-notes">${en.notes}</div>`:''}</div>`;
-  }).join('');
+async function renderPrint() {
+  const wrap = document.getElementById('print-table-wrap');
+  wrap.innerHTML = '<p style="color:var(--muted)">Loading...</p>';
+  try {
+    const snapshot = await entriesRef.orderBy('createdAt', 'desc').get();
+    if (snapshot.empty) {
+      wrap.innerHTML = '<p style="color:var(--muted)">No readings to display.</p>';
+      return;
+    }
+    const entries = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    wrap.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th><th>Time</th><th>Reading 1</th><th>Reading 2</th>
+            <th>Reading 3</th><th>Average</th><th>Pulse</th><th>Category</th><th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${entries.map(e => {
+            const cat = getCategory(e.avgS, e.avgD);
+            const dateStr = new Date(e.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            const r = e.readings || [];
+            const fmt = (r) => r && r.s && r.d ? r.s + '/' + r.d : '—';
+            return `<tr>
+              <td>${dateStr}</td><td>${e.time || '—'}</td>
+              <td>${fmt(r[0])}</td><td>${fmt(r[1])}</td><td>${fmt(r[2])}</td>
+              <td><strong>${e.avgS}/${e.avgD}</strong></td>
+              <td>${e.avgP || '—'}</td><td>${cat.label}</td><td>${e.notes || ''}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>`;
+  } catch (err) {
+    wrap.innerHTML = '<p style="color:red">Error loading: ' + err.message + '</p>';
+  }
 }
 
-function formatDate(d){if(!d)return'';const[y,m,day]=d.split('-');return`${m}/${day}/${y}`;}
+async function deleteEntry(id) {
+  if (!confirm('Delete this reading?')) return;
+  await entriesRef.doc(id).delete();
+  renderHistory();
+}
 
-window.exportCSV = function() {
-  if (!entries.length) { alert('No readings to export.'); return; }
-  const rows = [['Date','Time','R1 Sys','R1 Dia','R1 Pulse','R2 Sys','R2 Dia','R2 Pulse','R3 Sys','R3 Dia','R3 Pulse','Avg Sys','Avg Dia','Avg Pulse','Category','Feeling','Notes']];
-  entries.forEach(en => {
-    const cat = getCategory(en.avgS, en.avgD);
-    const r = en.readings || [];
-    rows.push([
-      formatDate(en.date), en.time||'',
-      r[0]?.s||'', r[0]?.d||'', r[0]?.p||'',
-      r[1]?.s||'', r[1]?.d||'', r[1]?.p||'',
-      r[2]?.s||'', r[2]?.d||'', r[2]?.p||'',
-      en.avgS, en.avgD, en.avgP||'',
-      cat ? cat.label : '',
-      en.feeling||'',
-      '"' + (en.notes||'').replace(/"/g,"'") + '"'
-    ]);
+async function exportCSV() {
+  const snapshot = await entriesRef.orderBy('createdAt', 'desc').get();
+  const entries = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+  const rows = [['Date','Time','Avg Systolic','Avg Diastolic','Avg Pulse','Category','Feeling','Notes']];
+  entries.forEach(e => {
+    const cat = getCategory(e.avgS, e.avgD);
+    rows.push([e.date, e.time, e.avgS, e.avgD, e.avgP || '', cat.label, e.feeling || '', e.notes || '']);
   });
-  const csv = rows.map(r => r.join(',')).join('\n');
-  const blob = new Blob([csv], {type:'text/csv'});
-  const url = URL.createObjectURL(blob);
+  const csv = rows.map(r => r.map(c => '"' + c + '"').join(',')).join('\n');
   const a = document.createElement('a');
-  a.href = url;
-  a.download = `bp-readings-${new Date().toISOString().split('T')[0]}.csv`;
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = 'bp-readings.csv';
   a.click();
-  URL.revokeObjectURL(url);
-};
+}
+
+function showView(v) {
+  ['log','history','print'].forEach(id => {
+    document.getElementById(`view-${id}`).style.display = id === v ? 'block' : 'none';
+  });
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    t.classList.toggle('active', ['log','history','print'][i] === v);
+  });
+  if (v === 'history') renderHistory();
+  if (v === 'print') renderPrint();
+}
 </script>
 </body>
 </html>
