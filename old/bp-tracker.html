@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BP Tracker">
+<title>BP Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #21262d;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #7d8590;
+    --accent: #4f8ef7;
+    --normal: #3fb950;
+    --elevated: #d29922;
+    --stage1: #f0883e;
+    --stage2: #f85149;
+    --crisis: #ff0000;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    max-width: 430px;
+    margin: 0 auto;
+    padding-bottom: 40px;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .heart-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, #f85149, #d73a49);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(248,81,73,0.4);
+  }
+  .header-title { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+  .header-sub { font-size: 12px; color: var(--muted); font-family: 'DM Mono', monospace; }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .tab {
+    flex: 1;
+    padding: 8px;
+    border: none;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: transparent;
+    color: var(--muted);
+  }
+  .tab.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+  }
+
+  /* CONTENT */
+  .content { padding: 16px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .card-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 10px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* DATE/TIME ROW */
+  .dt-row { display: flex; gap: 10px; }
+  .dt-field { flex: 1; }
+  .dt-field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.6px; font-family: 'DM Mono', monospace; }
+  .dt-field input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: var(--text);
+    font-size: 15px;
+    font-family: 'DM Mono', monospace;
+    outline: none;
+    -webkit-appearance: none;
+  }
+  .dt-field input:focus { border-color: var(--accent); }
+
+  /* READINGS */
+  .readings-header {
+    display: grid;
+    grid-template-columns: 28px 1fr 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 6px;
+    padding: 0 2px;
+  }
+  .readings-header span {
+    font-size: 10px;
+    color: var(--muted);
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    font-family: 'DM Mono', monospace;
+  }
+  .readings-header span:first-child { text-align: left; }
+  .reading-row {
+    display: grid;
+    grid-template-columns: 28px 1fr 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 8px;
+    align-items: center;
+  }
+  .reading-num {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+    padding-top: 2px;
+  }
+  .reading-row input {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 6px;
+    color: var(--text);
+    font-size: 17px;
+    font-weight: 600;
+    text-align: center;
+    font-family: 'DM Mono', monospace;
+    outline: none;
+    width: 100%;
+    -webkit-appearance: none;
+  }
+  .reading-row input:focus { border-color: var(--accent); }
+  .reading-row input::placeholder { color: var(--border); font-size: 14px; }
+
+  /* AVERAGE BADGE */
+  .avg-badge {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-top: 8px;
+    border: 1px solid var(--border);
+  }
+  .avg-label { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; text-transform: uppercase; letter-spacing: 0.6px; }
+  .avg-value { font-size: 22px; font-weight: 700; font-family: 'DM Mono', monospace; letter-spacing: -0.5px; }
+  .avg-category {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.06);
+  }
+
+  /* FEELING */
+  .feeling-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .feeling-btn {
+    flex: 1;
+    min-width: 80px;
+    padding: 8px 6px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+  }
+  .feeling-btn.selected {
+    background: rgba(79,142,247,0.15);
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  /* NOTES */
+  .notes-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    color: var(--text);
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    resize: none;
+    outline: none;
+    height: 80px;
+    line-height: 1.5;
+  }
+  .notes-input:focus { border-color: var(--accent); }
+  .notes-input::placeholder { color: var(--border); }
+
+  /* SAVE BUTTON */
+  .save-btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--accent);
+    border: none;
+    border-radius: 14px;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+    letter-spacing: 0.2px;
+    margin-top: 4px;
+  }
+  .save-btn:active { opacity: 0.85; transform: scale(0.99); }
+  .save-btn.success { background: var(--normal); }
+
+  /* HISTORY */
+  .history-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .history-count { font-size: 13px; color: var(--muted); font-family: 'DM Mono', monospace; }
+  .export-btn {
+    padding: 8px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+  }
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--muted);
+  }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-text { font-size: 14px; line-height: 1.6; }
+
+  /* ENTRY CARD */
+  .entry-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+  .entry-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 10px;
+  }
+  .entry-datetime { font-size: 13px; color: var(--muted); font-family: 'DM Mono', monospace; }
+  .entry-feeling { font-size: 13px; }
+  .entry-avg-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .entry-avg {
+    font-size: 26px;
+    font-weight: 700;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: -0.5px;
+  }
+  .entry-pulse {
+    font-size: 13px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+  .cat-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 20px;
+    margin-left: auto;
+  }
+  .entry-readings {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .mini-reading {
+    flex: 1;
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 6px;
+    text-align: center;
+  }
+  .mini-reading-val { font-size: 12px; font-family: 'DM Mono', monospace; color: var(--text); }
+  .mini-reading-label { font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .entry-notes {
+    font-size: 13px;
+    color: var(--muted);
+    font-style: italic;
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+  .delete-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 16px;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 6px;
+    transition: color 0.15s;
+  }
+  .delete-btn:hover { color: var(--stage2); }
+
+  /* PRINT */
+  @media print {
+    body { background: #fff; color: #000; max-width: 100%; padding: 0; }
+    .header, .tabs, .save-btn, .delete-btn, .export-btn, #log-view { display: none !important; }
+    #history-view { display: block !important; }
+    .entry-card { background: #fff; border: 1px solid #ccc; break-inside: avoid; }
+    .entry-avg, .entry-datetime { color: #000; }
+    .entry-notes, .entry-pulse, .mini-reading-val, .history-count { color: #333; }
+    .mini-reading { background: #f5f5f5; }
+    .history-controls { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="heart-icon">❤️</div>
+    <div>
+      <div class="header-title">BP Tracker</div>
+      <div class="header-sub">3-reading average</div>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('log')">📝 Log</button>
+    <button class="tab" onclick="switchTab('history')" id="history-tab">📋 History (<span id="count">0</span>)</button>
+  </div>
+</div>
+
+<!-- LOG VIEW -->
+<div class="content" id="log-view">
+
+  <!-- Date & Time -->
+  <div class="card">
+    <div class="dt-row">
+      <div class="dt-field">
+        <label>Date</label>
+        <input type="date" id="entry-date">
+      </div>
+      <div class="dt-field">
+        <label>Time</label>
+        <input type="time" id="entry-time">
+      </div>
+    </div>
+  </div>
+
+  <!-- Readings -->
+  <div class="card">
+    <div class="card-label">Three Readings — 1 Minute Apart</div>
+    <div class="readings-header">
+      <span>#</span>
+      <span>SYS</span>
+      <span>DIA</span>
+      <span>PULSE</span>
+    </div>
+    <div class="reading-row">
+      <div class="reading-num">1</div>
+      <input type="number" id="s1" placeholder="120" inputmode="numeric" oninput="calcAvg()">
+      <input type="number" id="d1" placeholder="80" inputmode="numeric" oninput="calcAvg()">
+      <input type="number" id="p1" placeholder="—" inputmode="numeric" oninput="calcAvg()">
+    </div>
+    <div class="reading-row">
+      <div class="reading-num">2</div>
+      <input type="number" id="s2" placeholder="120" inputmode="numeric" oninput="calcAvg()">
+      <input type="number" id="d2" placeholder="80" inputmode="numeric" oninput="calcAvg()">
+      <input type="number" id="p2" placeholder="—" inputmode="numeric" oninput="calcAvg()">
+    </div>
+    <div class="reading-row">
+      <div class="reading-num">3</div>
+      <input type="number" id="s3" placeholder="120" inputmode="numeric" oninput="calcAvg()">
+      <input type="number" id="d3" placeholder="80" inputmode="numeric" oninput="calcAvg()">
+      <input type="number" id="p3" placeholder="—" inputmode="numeric" oninput="calcAvg()">
+    </div>
+
+    <div class="avg-badge" id="avg-badge" style="display:none">
+      <div>
+        <div class="avg-label">Average</div>
+        <div class="avg-value" id="avg-value">—</div>
+      </div>
+      <div class="avg-category" id="avg-category"></div>
+    </div>
+  </div>
+
+  <!-- Feeling -->
+  <div class="card">
+    <div class="card-label">How Are You Feeling?</div>
+    <div class="feeling-row">
+      <button class="feeling-btn" onclick="selectFeeling(this, '😊 Good')">😊 Good</button>
+      <button class="feeling-btn" onclick="selectFeeling(this, '😐 OK')">😐 OK</button>
+      <button class="feeling-btn" onclick="selectFeeling(this, '😟 Stressed')">😟 Stressed</button>
+      <button class="feeling-btn" onclick="selectFeeling(this, '😴 Tired')">😴 Tired</button>
+      <button class="feeling-btn" onclick="selectFeeling(this, '🤕 Unwell')">🤕 Unwell</button>
+    </div>
+  </div>
+
+  <!-- Notes -->
+  <div class="card">
+    <div class="card-label">Notes</div>
+    <textarea class="notes-input" id="notes" placeholder="Medication taken, activity, stress level, symptoms..."></textarea>
+  </div>
+
+  <button class="save-btn" id="save-btn" onclick="saveEntry()">Save Reading</button>
+</div>
+
+<!-- HISTORY VIEW -->
+<div class="content" id="history-view" style="display:none">
+  <div class="history-controls">
+    <div class="history-count" id="history-count">0 readings</div>
+    <button class="export-btn" onclick="window.print()">🖨️ Print / PDF</button>
+  </div>
+  <div id="entries-list">
+    <div class="empty-state">
+      <div class="empty-icon">📋</div>
+      <div class="empty-text">No readings yet.<br>Log your first reading to get started.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+let selectedFeeling = '';
+let entries = JSON.parse(localStorage.getItem('bp_entries') || '[]');
+
+// Init date/time
+function initDateTime() {
+  const now = new Date();
+  document.getElementById('entry-date').value = now.toISOString().split('T')[0];
+  document.getElementById('entry-time').value = now.toTimeString().slice(0,5);
+}
+initDateTime();
+updateCount();
+renderHistory();
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('log-view').style.display = tab === 'log' ? 'block' : 'none';
+  document.getElementById('history-view').style.display = tab === 'history' ? 'block' : 'none';
+}
+
+function selectFeeling(btn, val) {
+  document.querySelectorAll('.feeling-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedFeeling = val;
+}
+
+function getCategory(sys, dia) {
+  const s = Number(sys), d = Number(dia);
+  if (!s || !d) return null;
+  if (s >= 180 || d >= 120) return { label: 'CRISIS', color: '#ff0000' };
+  if (s >= 140 || d >= 90)  return { label: 'High Stage 2', color: '#f85149' };
+  if (s >= 130 || d >= 80)  return { label: 'High Stage 1', color: '#f0883e' };
+  if (s >= 120 && d < 80)   return { label: 'Elevated', color: '#d29922' };
+  return { label: 'Normal', color: '#3fb950' };
+}
+
+function calcAvg() {
+  const readings = [
+    { s: +document.getElementById('s1').value, d: +document.getElementById('d1').value, p: +document.getElementById('p1').value },
+    { s: +document.getElementById('s2').value, d: +document.getElementById('d2').value, p: +document.getElementById('p2').value },
+    { s: +document.getElementById('s3').value, d: +document.getElementById('d3').value, p: +document.getElementById('p3').value },
+  ].filter(r => r.s && r.d);
+
+  const badge = document.getElementById('avg-badge');
+  if (!readings.length) { badge.style.display = 'none'; return; }
+
+  const avgS = Math.round(readings.reduce((a,r) => a+r.s, 0) / readings.length);
+  const avgD = Math.round(readings.reduce((a,r) => a+r.d, 0) / readings.length);
+  const avgP = readings.filter(r=>r.p).length
+    ? Math.round(readings.filter(r=>r.p).reduce((a,r) => a+r.p, 0) / readings.filter(r=>r.p).length)
+    : null;
+
+  const cat = getCategory(avgS, avgD);
+  document.getElementById('avg-value').textContent = `${avgS}/${avgD}${avgP ? ' · ♥'+avgP : ''}`;
+  const catEl = document.getElementById('avg-category');
+  catEl.textContent = cat ? cat.label : '';
+  catEl.style.color = cat ? cat.color : '';
+  badge.style.display = 'flex';
+}
+
+function saveEntry() {
+  const date = document.getElementById('entry-date').value;
+  const time = document.getElementById('entry-time').value;
+  const readings = [
+    { s: document.getElementById('s1').value, d: document.getElementById('d1').value, p: document.getElementById('p1').value },
+    { s: document.getElementById('s2').value, d: document.getElementById('d2').value, p: document.getElementById('p2').value },
+    { s: document.getElementById('s3').value, d: document.getElementById('d3').value, p: document.getElementById('p3').value },
+  ].filter(r => r.s && r.d);
+
+  if (!date || !readings.length) {
+    alert('Please enter a date and at least one complete reading.');
+    return;
+  }
+
+  const avgS = Math.round(readings.reduce((a,r) => a + +r.s, 0) / readings.length);
+  const avgD = Math.round(readings.reduce((a,r) => a + +r.d, 0) / readings.length);
+  const pulseArr = readings.filter(r=>r.p);
+  const avgP = pulseArr.length ? Math.round(pulseArr.reduce((a,r) => a + +r.p, 0) / pulseArr.length) : null;
+
+  entries.unshift({
+    id: Date.now(),
+    date, time,
+    readings,
+    avgS, avgD, avgP,
+    feeling: selectedFeeling,
+    notes: document.getElementById('notes').value
+  });
+
+  localStorage.setItem('bp_entries', JSON.stringify(entries));
+
+  // Reset form
+  document.getElementById('s1').value = '';
+  document.getElementById('d1').value = '';
+  document.getElementById('p1').value = '';
+  document.getElementById('s2').value = '';
+  document.getElementById('d2').value = '';
+  document.getElementById('p2').value = '';
+  document.getElementById('s3').value = '';
+  document.getElementById('d3').value = '';
+  document.getElementById('p3').value = '';
+  document.getElementById('notes').value = '';
+  document.querySelectorAll('.feeling-btn').forEach(b => b.classList.remove('selected'));
+  selectedFeeling = '';
+  document.getElementById('avg-badge').style.display = 'none';
+  initDateTime();
+
+  // Flash button
+  const btn = document.getElementById('save-btn');
+  btn.textContent = '✓ Saved!';
+  btn.classList.add('success');
+  setTimeout(() => { btn.textContent = 'Save Reading'; btn.classList.remove('success'); }, 1500);
+
+  updateCount();
+  renderHistory();
+}
+
+function deleteEntry(id) {
+  if (!confirm('Delete this reading?')) return;
+  entries = entries.filter(e => e.id !== id);
+  localStorage.setItem('bp_entries', JSON.stringify(entries));
+  updateCount();
+  renderHistory();
+}
+
+function updateCount() {
+  document.getElementById('count').textContent = entries.length;
+  document.getElementById('history-count').textContent = `${entries.length} reading${entries.length !== 1 ? 's' : ''}`;
+}
+
+function formatDate(d) {
+  if (!d) return '';
+  const [y,m,day] = d.split('-');
+  return `${m}/${day}/${y}`;
+}
+
+function renderHistory() {
+  const list = document.getElementById('entries-list');
+  if (!entries.length) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">No readings yet.<br>Log your first reading to get started.</div></div>`;
+    return;
+  }
+
+  list.innerHTML = entries.map(en => {
+    const cat = getCategory(en.avgS, en.avgD);
+    const catHtml = cat ? `<span class="cat-badge" style="color:${cat.color};background:${cat.color}22">${cat.label}</span>` : '';
+
+    const readingsHtml = en.readings.map((r, i) => `
+      <div class="mini-reading">
+        <div class="mini-reading-val">${r.s}/${r.d}</div>
+        ${r.p ? `<div class="mini-reading-label">♥${r.p}</div>` : ''}
+        <div class="mini-reading-label">#${i+1}</div>
+      </div>
+    `).join('');
+
+    return `
+    <div class="entry-card">
+      <div class="entry-header">
+        <div>
+          <div class="entry-datetime">${formatDate(en.date)} · ${en.time || ''}</div>
+          ${en.feeling ? `<div class="entry-feeling" style="margin-top:3px;font-size:12px;color:var(--muted)">${en.feeling}</div>` : ''}
+        </div>
+        <button class="delete-btn" onclick="deleteEntry(${en.id})">🗑</button>
+      </div>
+      <div class="entry-avg-row">
+        <div class="entry-avg" style="color:${cat ? cat.color : 'var(--text)'}">${en.avgS}/${en.avgD}</div>
+        ${en.avgP ? `<div class="entry-pulse">♥ ${en.avgP}</div>` : ''}
+        ${catHtml}
+      </div>
+      <div class="entry-readings">${readingsHtml}</div>
+      ${en.notes ? `<div class="entry-notes">${en.notes}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+</script>
+</body>
+</html>

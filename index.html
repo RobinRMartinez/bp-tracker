@@ -409,6 +409,8 @@
     body { background: white; padding: 0; }
     .tabs, .tab, .btn-row, .delete-btn, .history-controls { display: none !important; }
     .card { box-shadow: none; border: none; }
+    .history-table-wrap { overflow: visible !important; }
+    table { font-size: 0.75rem; }
   }
 
   @media (max-width: 600px) {
@@ -513,7 +515,7 @@
     </div>
 
     <div class="btn-row">
-      <button class="btn-primary" onclick="saveEntry()">Save Reading</button>
+      <button class="btn-primary" id="save-btn" onclick="saveEntry()">Save Reading</button>
       <button class="btn-secondary" onclick="clearForm()">Clear</button>
     </div>
   </div>
@@ -554,7 +556,7 @@
       </div>
     </div>
     <button class="btn-primary" style="max-width:200px" onclick="window.print()">🖨️ Print / Save PDF</button>
-    <div style="margin-top:24px" id="print-table-wrap"></div>
+    <div class="history-table-wrap" style="margin-top:24px" id="print-table-wrap"></div>
   </div>
 </div>
 
@@ -623,6 +625,8 @@ function calcAvg() {
 }
 
 let selectedFeeling = '';
+let editingId = null;
+let entriesCache = [];
 function selectFeeling(btn) {
   document.querySelectorAll('.feeling-btn').forEach(b => b.classList.remove('selected'));
   btn.classList.add('selected');
@@ -651,11 +655,17 @@ async function saveEntry() {
     avgS, avgD, avgP,
     feeling: selectedFeeling,
     notes: document.getElementById('notes').value.trim(),
-    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
   };
+  if (!editingId) entry.createdAt = firebase.firestore.FieldValue.serverTimestamp();
 
   try {
-    await entriesRef.add(entry);
+    if (editingId) {
+      await entriesRef.doc(editingId).update(entry);
+      editingId = null;
+      document.getElementById('save-btn').textContent = 'Save Reading';
+    } else {
+      await entriesRef.add(entry);
+    }
     const toast = document.getElementById('toast');
     toast.style.display = 'block';
     setTimeout(() => toast.style.display = 'none', 2500);
@@ -663,6 +673,41 @@ async function saveEntry() {
   } catch (err) {
     alert('Error saving: ' + err.message);
   }
+}
+
+function editEntry(id) {
+  const entry = entriesCache.find(e => e.id === id);
+  if (!entry) { alert('Could not find that entry.'); return; }
+
+  editingId = id;
+
+  document.getElementById('entry-date').value = entry.date || '';
+  document.getElementById('entry-time').value = entry.time || '';
+
+  const r = entry.readings || [];
+  ['s1','d1','p1','s2','d2','p2','s3','d3','p3'].forEach((id2, i) => {
+    const readingIndex = Math.floor(i / 3);
+    const field = ['s','d','p'][i % 3];
+    const val = r[readingIndex] ? r[readingIndex][field] : '';
+    document.getElementById(id2).value = val || '';
+  });
+
+  document.getElementById('notes').value = entry.notes || '';
+
+  document.querySelectorAll('.feeling-btn').forEach(b => {
+    b.classList.toggle('selected', b.textContent === entry.feeling);
+  });
+  selectedFeeling = entry.feeling || '';
+
+  calcAvg();
+
+  const btn = document.getElementById('save-btn');
+  btn.textContent = 'Update Reading';
+
+  showView('log');
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelector('.tab').classList.add('active');
+  window.scrollTo(0, 0);
 }
 
 function clearForm() {
@@ -673,6 +718,8 @@ function clearForm() {
   document.getElementById('notes').value = '';
   document.querySelectorAll('.feeling-btn').forEach(b => b.classList.remove('selected'));
   selectedFeeling = '';
+  editingId = null;
+  document.getElementById('save-btn').textContent = 'Save Reading';
   calcAvg();
 }
 
@@ -686,12 +733,14 @@ async function renderHistory() {
       return;
     }
     const entries = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    entriesCache = entries;
     wrap.innerHTML = `
       <table>
         <thead>
           <tr>
             <th>Date</th>
             <th>Time</th>
+            <th>Readings</th>
             <th>Average</th>
             <th>Pulse</th>
             <th>Category</th>
@@ -704,15 +753,23 @@ async function renderHistory() {
           ${entries.map(e => {
             const cat = getCategory(e.avgS, e.avgD);
             const dateStr = new Date(e.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            const readingsList = (e.readings || [])
+              .filter(r => r.s && r.d)
+              .map(r => `${r.s}/${r.d}${r.p ? ' ('+r.p+')' : ''}`)
+              .join('<br>');
             return `<tr>
               <td>${dateStr}</td>
               <td>${e.time || '—'}</td>
+              <td style="font-size:0.85rem;color:var(--muted);line-height:1.5">${readingsList || '—'}</td>
               <td class="bp-num">${e.avgS} / ${e.avgD}</td>
               <td>${e.avgP ? e.avgP + ' bpm' : '—'}</td>
               <td><span class="category-badge" style="background:${cat.bg};color:${cat.color}">${cat.label}</span></td>
               <td>${e.feeling || '—'}</td>
               <td style="max-width:160px;font-size:0.88rem;color:var(--muted)">${e.notes || '—'}</td>
-              <td><button class="delete-btn" onclick="deleteEntry('${e.id}')" title="Delete">✕</button></td>
+              <td style="white-space:nowrap">
+                <button class="delete-btn" onclick="editEntry('${e.id}')" title="Edit">✎</button>
+                <button class="delete-btn" onclick="deleteEntry('${e.id}')" title="Delete">✕</button>
+              </td>
             </tr>`;
           }).join('')}
         </tbody>
